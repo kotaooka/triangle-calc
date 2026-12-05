@@ -11,7 +11,12 @@
 <meta property="og:title" content="三角形計算機｜辺・角度・勾配・テーパー・座標から計算">
 <meta property="og:description" content="辺の長さ・角度から一般三角形と直角三角形を解き、勾配・テーパー、座標からの距離と角度も求める。図の頂点をドラッグして形を変えられる">
 <meta property="og:url" content="https://kotaooka.github.io/triangle-calc/">
+<meta property="og:image" content="https://kotaooka.github.io/triangle-calc/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="三角形計算機：2辺とその間の角から解いた三角形の図。計算で出した辺と角度は朱色">
 <meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d5c96" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#11161b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -41,8 +46,8 @@
   --calc-weak: #f6e3db;
   --ng: #ad2a22;
   --ng-weak: #f8e4e2;
-  --f-ui: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
-  --f-num: "IBM Plex Mono", "Consolas", "Menlo", monospace;
+  --f-ui: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
   --r: 8px;
 }
 @media (prefers-color-scheme: dark) {
@@ -62,7 +67,7 @@
 html, body { text-autospace: normal; margin: 0; }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.6; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
-.top-in { max-width: 1080px; margin: 0 auto; padding-inline: 16px; padding-block: 12px 0; }
+.top-in { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 12px 0; }
 .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .brand h1 { font-size: 1.15rem; margin: 0; letter-spacing: .02em; }
 .brand .std { font-size: .78rem; color: var(--muted); }
@@ -72,7 +77,7 @@ header.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border
 .brand .crumb { font-size: .78rem; color: var(--muted); margin-right: -6px; }
 .brand .theme { margin-left: auto; }
 .lead { margin: 0; color: var(--ink2); font-size: .88rem; }
-.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 40px; display: flex; flex-direction: column; gap: 16px; }
 nav.tabs { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
 nav.tabs::-webkit-scrollbar { display: none; }
 nav.tabs button { flex: 0 0 auto; border: 0; background: none; font: inherit; color: var(--ink2); padding: 8px 14px 10px; cursor: pointer; border-bottom: 3px solid transparent; }
@@ -123,7 +128,7 @@ footer a { color: inherit; }
 
 /* 支援リンク（DESIGN.md 4章）：本文の文字色を引き継ぎ、印刷では隠す */
 .support a { color: inherit; white-space: nowrap; }
-@media print { .support { display: none !important; } }
+@media print { footer { display: none !important; } }
 </style>
 </head>
 <body>
