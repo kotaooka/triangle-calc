@@ -1,5 +1,3 @@
-// 三角形の計算の検算（node tests/test.js）。不一致が1件でもあれば終了コード 1
-// 参照値は教科書の例題の値と、別の解き方で求め直した値（例：二辺挟角で解いた3辺を三辺で解き直す）
 const G = require('../js/geometry.js');
 const RAD = Math.PI / 180;
 let n = 0; const fails = [];
@@ -10,20 +8,16 @@ function check(name, got, exp, tol = 1e-9) {
 }
 const same = (name, got, exp) => check(name, JSON.stringify(got), JSON.stringify(exp));
 
-// ---- 一般三角形 ----
-// 3-4-5（直角三角形）：角・面積・外接円・内接円・中線
 {
   const r = G.solveTriangle([3, 4, 5], [null, null, null])[0];
   check('3-4-5 角C', r.g[2], 90); check('3-4-5 角A', r.g[0], Math.atan2(3, 4) / RAD);
   check('3-4-5 面積', r.area, 6); check('3-4-5 外接円R', r.R, 2.5); check('3-4-5 内接円r', r.r, 1);
   check('3-4-5 高さ(c)', r.h[2], 2.4); check('3-4-5 中線(a)', r.m[0], Math.sqrt(2 * 16 + 2 * 25 - 9) / 2);
 }
-// 正三角形
 {
   const r = G.solveTriangle([2, 2, 2], [null, null, null])[0];
   [0, 1, 2].forEach(i => check(`正三角形 角${i}`, r.g[i], 60)); check('正三角形 面積', r.area, Math.sqrt(3));
 }
-// 二辺挟角：余弦定理の値、得た3辺で解き直して一致
 {
   const r = G.solveTriangle([null, 120, 85], [35, null, null])[0];
   check('二辺挟角 a', r.s[0], Math.sqrt(120 ** 2 + 85 ** 2 - 2 * 120 * 85 * Math.cos(35 * RAD)));
@@ -33,14 +27,12 @@ const same = (name, got, exp) => check(name, JSON.stringify(got), JSON.stringify
   check('二辺挟角 面積 = ½bc sinA', r.area, 0.5 * 120 * 85 * Math.sin(35 * RAD));
   check('二辺挟角 面積（ヘロン）', r.area, (() => { const [a, b, c] = r.s, s = (a + b + c) / 2; return Math.sqrt(s * (s - a) * (s - b) * (s - c)); })());
 }
-// 一辺両端角・二角と対辺
 {
   const r = G.solveTriangle([10, null, null], [null, 50, 60])[0];
   check('二角 A', r.g[0], 70); check('二角 b（正弦定理）', r.s[1], 10 * Math.sin(50 * RAD) / Math.sin(70 * RAD));
   const r2 = G.solveTriangle([null, null, 7], [80, 40, null])[0];
   check('二角 C', r2.g[2], 60); check('二角 a', r2.s[0], 7 * Math.sin(80 * RAD) / Math.sin(60 * RAD));
 }
-// 二辺と挟まない角：2 解・1 解・直角ちょうど・解なし
 {
   const r = G.solveTriangle([8, 10, null], [40, null, null]);
   check('2解 個数', r.length, 2);
@@ -52,13 +44,11 @@ const same = (name, got, exp) => check(name, JSON.stringify(got), JSON.stringify
   check('解なし', !!G.solveTriangle([4, 10, null], [40, null, null]).error, true);
   check('鈍角で解なし（a ≤ b）', !!G.solveTriangle([9, 10, null], [100, null, null]).error, true);
 }
-// 入力の誤り
 for (const [name, s, g] of [['三角不等式', [1, 2, 3], [null, null, null]], ['角だけ', [null, null, null], [60, 60, 60]], ['値が4つ', [3, 4, 5], [90, null, null]],
   ['値が2つ', [3, 4, null], [null, null, null]], ['角の和が180以上', [5, null, null], [100, 80, null]], ['負の辺', [-1, 2, 2], [null, null, null]], ['角180', [2, 2, null], [180, null, null]]]) {
   check(`エラー：${name}`, !!G.solveTriangle(s, g).error, true);
 }
 
-// ---- 直角三角形 ----
 {
   let r = G.solveRight({ x: 3, y: 4 }); check('直角 3-4 斜辺', r.r, 5); check('直角 θ', r.t, Math.atan2(4, 3) / RAD); check('直角 面積', r.area, 6);
   check('直角 勾配%', r.grade, 400 / 3); check('直角 1:n', r.n, 0.75);
@@ -71,20 +61,17 @@ for (const [name, s, g] of [['三角不等式', [1, 2, 3], [null, null, null]], 
   check('エラー：長さなし', !!G.solveRight({ t: 30 }).error, true);
 }
 
-// ---- テーパー ----
 {
   const a = 2 * Math.atan(5 / 80) / RAD;
   let r = G.solveTaper({ D: 20, d: 15, L: 40 }); check('テーパー 1:x', r.inv, 8); check('テーパー 全角', r.a, a); check('テーパー 半角', r.half, a / 2);
   r = G.solveTaper({ d: 15, L: 40, a }); check('テーパー D', r.D, 20);
   r = G.solveTaper({ D: 20, L: 40, a }); check('テーパー d', r.d, 15);
   r = G.solveTaper({ D: 20, d: 15, a }); check('テーパー L', r.L, 40);
-  // 1/50 テーパー（テーパーピン）：全角 ≒ 1.1458°
   r = G.solveTaper({ D: 10.2, d: 10, L: 10 }); check('テーパー 1/50 全角', r.a, 2 * Math.atan(0.01) / RAD); check('テーパー 1/50 比', r.inv, 50);
   check('テーパー 値が2つは null', G.solveTaper({ D: 20, d: 15 }), null);
   check('エラー：D ≤ d', !!G.solveTaper({ D: 10, d: 15, L: 40 }).error, true);
 }
 
-// ---- 角度の読み取り・表示 ----
 check('角度 35°30′15″', G.parseAngle('35°30′15″'), 35 + 30 / 60 + 15 / 3600);
 check("角度 35°30'", G.parseAngle("35°30'"), 35.5);
 check('角度 35 30 15', G.parseAngle('35 30 15'), 35 + 30 / 60 + 15 / 3600);
@@ -97,7 +84,6 @@ check('長さ 読めない', Number.isNaN(G.parseLen('12a')), true);
 same('度分秒 35.5041666…', G.toDMS(35 + 30 / 60 + 15 / 3600), '35° 30′ 15.00″');
 same('度分秒 繰り上がり', G.toDMS(29.99999999), '30° 00′ 00.00″');
 
-// ---- 座標 ----
 {
   let c = G.coord2([0, 0], [100, 20]); check('2点 距離', c.dist, Math.hypot(100, 20)); check('2点 方向角', c.dir, Math.atan2(20, 100) / RAD); check('2点 勾配', c.grade, 20);
   check('2点 方向角（第3象限）', G.coord2([0, 0], [-1, -1]).dir, 225); check('2点 方向角（真下）', G.coord2([0, 0], [0, -5]).dir, 270);

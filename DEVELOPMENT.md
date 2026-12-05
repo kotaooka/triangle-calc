@@ -34,3 +34,18 @@ node tests/test.js    # 不一致があれば終了コード 1
 - **ドラッグ**：つまみ（`.hd`）の pointerdown で拡大率を固定（`frozen`）し、指を離すまで図が動かないようにします。ポインタの位置は SVG の `getScreenCTM` で図の座標に直し、`inv` で長さの座標に戻します。値の刻みは図の大きさの 1/300 以下で最大の 10 のべき（`stepOf`）
 - **入力の保存**：localStorage のキー `sankaku-inputs`（入力欄・点の数・表示桁）と `sankaku-tab`。読み書きはすべて try/catch で囲み、保存できない環境でも動きます
 - **テーマ**：QC Workbench の全ツールで共通のキー `qc-workbench-theme`
+
+## ツールの使い方
+
+### `tools/screenshots.py`
+
+- README 用のスクリーンショットを撮り直す（docs/screenshots/ に保存）
+
+```
+pip install playwright && python -m playwright install chromium
+npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開したフォルダを FONT_DIR に置く
+python -m http.server 8765   （リポジトリのルートで起動しておく）
+python tools/screenshots.py [FONT_DIR]
+```
+
+- 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す

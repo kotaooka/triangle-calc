@@ -1,4 +1,3 @@
-// 画面処理：入力の読み取り、作図（SVG）、ドラッグ、結果の表示、テーマ、オフライン対応
 (function () {
   'use strict';
   const { RAD, parseAngle, parseLen, toDMS, solveTriangle, solveRight, solveTaper, dirDeg, coord2, coord3 } = window.TriGeo;
@@ -9,11 +8,10 @@
   const fa = v => `${f(v)}°`;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2200); }
-  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境 */ } } };
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const msg = (el, kind, text) => { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ''; };
   const copies = {};
 
-  // ---- タブ ----
   const tabs = [...document.querySelectorAll('nav.tabs button')];
   function setTab(t) {
     tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
@@ -23,9 +21,7 @@
   }
   tabs.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
-  // ---- 作図（SVG） ----
-  // pts：[[x, y], ...]（数学座標、Y 上向き）。拡大して余白つきで収める
-  let frozen = null; // ドラッグ中は拡大率と位置を固定する（図が動いて頂点が指から逃げないように）
+  let frozen = null;
   const lastFrame = {};
   function frame(pts, W = 560, H = 320, padX = 96, padY = 50) {
     if (frozen) return frozen;
@@ -35,12 +31,10 @@
     const ox = (W - (x1 - x0) * sc) / 2, oy = (H - (y1 - y0) * sc) / 2;
     return { W, H, sc, span: Math.max(x1 - x0, y1 - y0), P: p => [ox + (p[0] - x0) * sc, H - (oy + (p[1] - y0) * sc)], inv: q => [x0 + (q[0] - ox) / sc, y0 + (H - q[1] - oy) / sc] };
   }
-  // ドラッグ用のつまみ（見た目の ○ と、指で触りやすい大きめの当たり判定）
   function handles(V, idx) {
     const acc = css('--accent'), sf = css('--surface');
     return idx.map(i => `<circle cx="${V[i][0]}" cy="${V[i][1]}" r="6" fill="${sf}" stroke="${acc}" stroke-width="2.2" pointer-events="none"/><circle class="hd" data-v="${i}" cx="${V[i][0]}" cy="${V[i][1]}" r="18" fill="${acc}" fill-opacity="0"><title>ドラッグして動かす</title></circle>`).join('');
   }
-  // 値をきりのよい刻みに丸める（図の大きさの 1/300 以下で最大の 10 のべき）
   const stepOf = span => 10 ** Math.floor(Math.log10(span / 300));
   const snap = (v, st) => String(+(Math.round(v / st) * st).toFixed(Math.max(0, -Math.round(Math.log10(st)))));
   let drag = null;
@@ -50,7 +44,7 @@
       const h = e.target.closest('.hd'); if (!h || !lastFrame[tab]) return;
       e.preventDefault();
       drag = { tab, i: +h.dataset.v, F: lastFrame[tab] }; frozen = drag.F;
-      try { fig.setPointerCapture(e.pointerId); } catch (err) { /* 古いブラウザ */ }
+      try { fig.setPointerCapture(e.pointerId); } catch (err) { }
       fig.classList.add('dragging');
     });
     fig.addEventListener('pointermove', e => {
@@ -70,7 +64,6 @@
     for (let y = 20; y < H; y += 20) s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${css('--grid')}" stroke-width="1"/>`;
     return s;
   }
-  // 頂点 q での角の弧（p→q→r）
   function arc(q, p, r, rad, color, right = false) {
     const a1 = Math.atan2(p[1] - q[1], p[0] - q[0]), a2 = Math.atan2(r[1] - q[1], r[0] - q[0]);
     if (right) {
@@ -83,7 +76,6 @@
   }
   const label = (x, y, t, color, anchor = 'middle', size = 13, weight = 500) =>
     `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${weight}" fill="${color}" paint-order="stroke" stroke="${css('--bg')}" stroke-width="4" stroke-linejoin="round">${esc(t)}</text>`;
-  // 三角形を描く。V：画面座標の頂点 3 つ、names：頂点名、sideText/angText：表示、known：入れた値か
   function drawTri(V, names, sideText, sideKnown, angText, angKnown, rightAt = -1) {
     const ink = css('--ink'), calc = css('--calc'), acc = css('--accent');
     const cx = (V[0][0] + V[1][0] + V[2][0]) / 3, cy = (V[0][1] + V[1][1] + V[2][1]) / 3;
@@ -93,18 +85,15 @@
       const q = V[i], p = V[(i + 1) % 3], r = V[(i + 2) % 3];
       const rad = Math.max(10, Math.min(26, minSide * 0.28));
       s += arc(q, p, r, rad, angKnown[i] ? ink : calc, i === rightAt);
-      // 頂点名は重心と反対側、角度は内側
       const ux = q[0] - cx, uy = q[1] - cy, ul = Math.hypot(ux, uy) || 1;
       s += label(q[0] + ux / ul * 16, q[1] + uy / ul * 16, names[i], ink, 'middle', 14, 700);
       if (angText[i]) {
         const bis = [(p[0] - q[0]) / Math.hypot(p[0] - q[0], p[1] - q[1]) + (r[0] - q[0]) / Math.hypot(r[0] - q[0], r[1] - q[1]), (p[1] - q[1]) / Math.hypot(p[0] - q[0], p[1] - q[1]) + (r[1] - q[1]) / Math.hypot(r[0] - q[0], r[1] - q[1])];
         const bl = Math.hypot(bis[0], bis[1]) || 1;
         const ang = Math.acos(Math.max(-1, Math.min(1, ((p[0] - q[0]) * (r[0] - q[0]) + (p[1] - q[1]) * (r[1] - q[1])) / (Math.hypot(p[0] - q[0], p[1] - q[1]) * Math.hypot(r[0] - q[0], r[1] - q[1]))))) / RAD;
-        // 鋭い角は、文字が両側の辺から 14px 以上離れる位置まで頂点から離す（隣の辺の 6 割まで）
         const off = Math.max(rad + 22, Math.min(14 / Math.sin(ang / 2 * RAD), 0.6 * Math.min(Math.hypot(p[0] - q[0], p[1] - q[1]), Math.hypot(r[0] - q[0], r[1] - q[1]))));
         s += label(q[0] + bis[0] / bl * off, q[1] + bis[1] / bl * off, angText[i], angKnown[i] ? ink : calc, 'middle', 12);
       }
-      // 向かいの辺のラベル（辺の外側）
       if (sideText[i]) {
         const mx = (p[0] + r[0]) / 2, my = (p[1] + r[1]) / 2;
         let nx = -(r[1] - p[1]), ny = r[0] - p[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
@@ -118,7 +107,6 @@
     return `<table class="res"><tbody>${rows.map(r => `<tr class="${r[3] ? 'calc' : ''}"><th>${r[0]}</th><td>${r[1]}${r[2] != null ? `<span class="dms">${r[2]}</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
   }
 
-  // ---- 一般三角形 ----
   const GIDS = ['g-a', 'g-b', 'g-c', 'g-A', 'g-B', 'g-C'];
   let gSol = 0, gGeo = null, gCur = null, gPrefer = null;
   function renderGeneral() {
@@ -137,9 +125,7 @@
     sol.innerHTML = r.length < 2 ? '' : r.map((x, i) => `<button class="btn" type="button" data-sol="${i}" aria-pressed="${i === gSol}" style="${i === gSol ? `border-color:${css('--accent')};font-weight:700` : ''}">解${i + 1}（角${'ABC'[x.g.findIndex((v, k) => vals[3 + k] == null)]} = ${fa(x.g.find((v, k) => vals[3 + k] == null))}）</button>`).join('');
     const S = r[gSol];
     const known = vals.map(v => v != null);
-    // 入っていない欄に計算値を薄く表示
     GIDS.forEach((id, i) => { if (!known[i]) { $(id).placeholder = i < 3 ? f(S.s[i]) : f(S.g[i - 3]); } });
-    // 作図：B を原点、C を +X、A を上に
     const B = [0, 0], C = [S.s[0], 0], A = [S.s[2] * Math.cos(S.g[1] * RAD), S.s[2] * Math.sin(S.g[1] * RAD)];
     const pts = gGeo || [A, B, C];
     if (!gGeo) gCur = pts;
@@ -159,14 +145,13 @@
     copies.g = rows;
   }
   GIDS.forEach(id => $(id).addEventListener('input', () => { save(); renderGeneral(); }));
-  // 頂点を動かしたら、入れてある欄の値を新しい形に合わせて書き換える
   enableDrag('g-fig', 'general', (i, m) => {
     if (!gCur) return;
     const geo = (gGeo || gCur).slice(); geo[i] = m;
     const d = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
     const sd = [d(geo[1], geo[2]), d(geo[2], geo[0]), d(geo[0], geo[1])];
     const cr = (geo[1][0] - geo[0][0]) * (geo[2][1] - geo[0][1]) - (geo[1][1] - geo[0][1]) * (geo[2][0] - geo[0][0]);
-    if (Math.abs(cr) < 1e-6 * Math.max(...sd) ** 2) return; // 一直線になる位置には動かさない
+    if (Math.abs(cr) < 1e-6 * Math.max(...sd) ** 2) return;
     const g = [0, 1, 2].map(k => Math.acos(Math.max(-1, Math.min(1, (sd[(k + 1) % 3] ** 2 + sd[(k + 2) % 3] ** 2 - sd[k] ** 2) / (2 * sd[(k + 1) % 3] * sd[(k + 2) % 3])))) / RAD);
     const st = stepOf(Math.max(...sd));
     GIDS.forEach((id, k) => { if ($(id).value.trim() !== '') $(id).value = k < 3 ? snap(sd[k], st) : snap(g[k - 3], 0.1); });
@@ -177,7 +162,6 @@
   $('g-clear').addEventListener('click', () => { GIDS.forEach(id => { $(id).value = ''; }); save(); renderGeneral(); });
   $('g-example').addEventListener('click', () => { const v = ['', '120', '85', '35', '', '']; GIDS.forEach((id, i) => { $(id).value = v[i]; }); save(); renderGeneral(); });
 
-  // ---- 直角三角形 ----
   const RIDS = ['r-x', 'r-y', 'r-h', 'r-t', 'r-g'];
   let rCur = null;
   function renderRight() {
@@ -199,7 +183,6 @@
     const P0 = [0, 0], P1 = [S.x, 0], P2 = [S.x, S.y];
     const F = frame([P0, P1, P2]), V = [P0, P1, P2].map(F.P);
     lastFrame.right = F; rCur = { x: S.x, y: S.y };
-    // drawTri の辺 i は頂点 i の向かい：0 → 高さ、1 → 斜辺、2 → 底辺
     fig.innerHTML = svgOpen(F.W, F.H, '直角三角形の図') + grid(F.W, F.H) +
       drawTri(V, ['', '', ''], [`y = ${f(S.y)}`, `r = ${f(S.r)}`, `x = ${f(S.x)}`], [k.y, k.r, k.x], [`θ = ${fa(S.t)}`, '', fa(90 - S.t)], [k.t || k.g, true, false], 1) + handles(V, [1, 2]) + '</svg>';
     const rows = [
@@ -214,7 +197,6 @@
     copies.r = rows;
   }
   RIDS.forEach(id => $(id).addEventListener('input', () => { save(); renderRight(); }));
-  // 直角の頂点を動かすと底辺だけ、もう一方の頂点を動かすと底辺と高さが変わる。θ の頂点は原点に固定
   enableDrag('r-fig', 'right', (i, m, F) => {
     if (!rCur) return;
     const x = m[0], y = i === 2 ? m[1] : rCur.y;
@@ -247,7 +229,6 @@
   }
   TIDS.forEach(id => $(id).addEventListener('input', () => { save(); renderTaper(); }));
 
-  // ---- 座標 ----
   const CIDS = ['c-ax', 'c-ay', 'c-bx', 'c-by', 'c-cx', 'c-cy'];
   let cMode = 3;
   function syncMode() {
@@ -311,7 +292,6 @@
   $('c-clear').addEventListener('click', () => { CIDS.forEach(id => { $(id).value = ''; }); save(); renderCoord(); });
   $('c-example').addEventListener('click', () => { const v = ['0', '0', '100', '20', '40', '70']; CIDS.forEach((id, i) => { $(id).value = v[i]; }); save(); renderCoord(); });
 
-  // ---- コピー（タブ区切り） ----
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
     const rows = copies[b.dataset.copy];
     if (!rows) { toast('先に値を入れてください'); return; }
@@ -323,12 +303,11 @@
     } catch (e) { fallback(txt); }
     function fallback(t) {
       const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* 失敗 */ }
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { }
       ta.remove(); toast(ok ? 'コピーしました。Excelに貼り付けられます' : 'コピーできませんでした。表を選んでコピーしてください');
     }
   }));
 
-  // ---- 表示桁・保存 ----
   $('digits').addEventListener('change', e => { DIG = +e.target.value; save(); render(); });
   function save() {
     const v = {}; [...GIDS, ...RIDS, ...TIDS, ...CIDS].forEach(id => { v[id] = $(id).value; });
@@ -340,11 +319,9 @@
     if (t === 'right') { renderRight(); renderTaper(); }
     if (t === 'coord') renderCoord();
   }
-  // 色の切り替え（OS の設定・表示テーマ）で図を描き直す
-  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) { /* 古いブラウザ */ }
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) { }
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  // 前回の入力を戻す。初めてなら例を入れておく
   const saved = store.get('sankaku-inputs');
   if (saved && saved.v) {
     Object.entries(saved.v).forEach(([id, v]) => { if ($(id)) $(id).value = v; });
@@ -354,7 +331,6 @@
     const ex = { 'g-b': '120', 'g-c': '85', 'g-A': '35', 'r-x': '50', 'r-t': '15', 't-D': '20', 't-d': '15', 't-L': '40', 'c-ax': '0', 'c-ay': '0', 'c-bx': '100', 'c-by': '20', 'c-cx': '40', 'c-cy': '70' };
     Object.entries(ex).forEach(([id, v]) => { $(id).value = v; });
   }
-  // ---- テーマ（QC Workbench の全ツールで共通のキー） ----
   const THEMES = ['auto', 'light', 'dark'], THEME_LABEL = { auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク' }, THEME_KEY = 'qc-workbench-theme';
   const readTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return THEMES.includes(t) ? t : 'auto'; } catch (e) { return 'auto'; } };
   let theme = readTheme();
@@ -364,14 +340,12 @@
   }
   $('themeBtn').addEventListener('click', () => {
     theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* 保存できない環境 */ }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { }
     applyTheme(theme);
   });
-  // 別のタブや別のツールで切り替えたら、このページにも反映する
   window.addEventListener('storage', e => { if (e.key === THEME_KEY || e.key === null) { theme = readTheme(); applyTheme(theme); } });
   applyTheme(theme);
 
-  // ---- オフライン対応（HTTPS で開いたときだけ Service Worker を登録） ----
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').then(reg => {
@@ -379,7 +353,7 @@
           const w = reg.installing; if (!w) return;
           w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('新しい版を取り込みました。開き直すと反映されます'); });
         });
-      }).catch(() => { /* 登録できなくても計算には影響しない */ });
+      }).catch(() => { });
     });
   }
 

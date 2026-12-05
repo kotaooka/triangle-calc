@@ -1,9 +1,6 @@
-// 三角形の計算（ブラウザ・Node 共通、外部ライブラリなし）。tests/test.js で検算している
 (function (root) {
   'use strict';
-  // ---- 角度の読み取りと表示 ----
   const RAD = Math.PI / 180;
-  // 「35」「35.5」「35°30′15″」「35°30'15"」「35 30 15」「35度30分15秒」を度に直す。読めなければ NaN
   function parseAngle(s) {
     s = String(s).trim().replace(/[，,]/g, '.').replace(/[０-９．－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
     if (s === '') return null;
@@ -20,7 +17,6 @@
     if (s === '') return null;
     return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? Number(s) : NaN;
   }
-  // 度分秒の表示（秒は小数 sd 桁）
   function toDMS(deg, sd = 2) {
     const neg = deg < 0; let a = Math.abs(deg);
     let d = Math.floor(a), mf = (a - d) * 60, m = Math.floor(mf), s = +((mf - m) * 60).toFixed(sd);
@@ -28,8 +24,6 @@
     return `${neg ? '−' : ''}${d}° ${String(m).padStart(2, '0')}′ ${s.toFixed(sd).padStart(sd ? sd + 3 : 2, '0')}″`;
   }
 
-  // ---- 一般三角形 ----
-  // s[i]：辺、g[i]：角（度、s[i] の対角）。null は未知。解の配列を返す（0〜2 個）か、{error}
   function solveTriangle(sIn, gIn) {
     const s = sIn.slice(), g = gIn.slice();
     const ns = s.filter(v => v != null).length, ng = g.filter(v => v != null).length;
@@ -46,7 +40,6 @@
         h: s.map(v => 2 * area / v),
         m: s.map((v, i) => 0.5 * Math.sqrt(2 * s[(i + 1) % 3] ** 2 + 2 * s[(i + 2) % 3] ** 2 - v * v)) };
     };
-    // 3 辺から角（余弦定理）
     const fromSides = s => [0, 1, 2].map(i => acosD((s[(i + 1) % 3] ** 2 + s[(i + 2) % 3] ** 2 - s[i] ** 2) / (2 * s[(i + 1) % 3] * s[(i + 2) % 3])));
     if (ns === 3) {
       const [a, b, c] = s, mx = Math.max(a, b, c);
@@ -60,15 +53,12 @@
       const j = s.findIndex(v => v != null), k2 = s[j] / sin(g[j]);
       return [finish([0, 1, 2].map(i => i === j ? s[i] : k2 * sin(g[i])), g)];
     }
-    // 角 1 つ・辺 2 つ
     const i = g.findIndex(v => v != null);
     if (s[i] == null) {
-      // 挟む角（二辺挟角）：余弦定理で残りの辺
       s[i] = Math.sqrt(s[(i + 1) % 3] ** 2 + s[(i + 2) % 3] ** 2 - 2 * s[(i + 1) % 3] * s[(i + 2) % 3] * cos(g[i]));
       const gg = fromSides(s); gg[i] = g[i];
       return [finish(s, gg)];
     }
-    // 挟まない角（二辺と対角）：解が 0・1・2 個
     const j = s.findIndex((v, k) => v != null && k !== i), k = 3 - i - j;
     const sj = s[j] * sin(g[i]) / s[i];
     if (sj > 1 + 1e-12) return { error: `この値では三角形になりません（辺${'abc'[i]}が短すぎて、角${'ABC'[i]}の向かいに届きません）。` };
@@ -85,8 +75,6 @@
     return out;
   }
 
-  // ---- 直角三角形 ----
-  // x：底辺、y：高さ、r：斜辺、t：底辺と斜辺の角（度）。わかっている 2 つから残り
   function solveRight({ x, y, r, t }) {
     const nl = [x, y, r].filter(v => v != null).length, na = t != null ? 1 : 0;
     if ([x, y, r].some(v => v != null && !(v > 0))) return { error: '長さは正の数で入れてください。' };
@@ -109,8 +97,6 @@
     return { x, y, r, t, area: x * y / 2, grade: y / x * 100, n: x / y };
   }
 
-  // ---- テーパー ----
-  // D：大径、d：小径、L：長さ、a：全角（度）。3 つから残り 1 つ
   function solveTaper({ D, d, L, a }) {
     const n = [D, d, L, a].filter(v => v != null).length;
     if (n < 3) return null;
@@ -127,7 +113,6 @@
     return { D, d, L, a, half: a / 2, ratio: (D - d) / L, inv: L / (D - d) };
   }
 
-  // ---- 座標 ----
   const dirDeg = (p, q) => { const v = Math.atan2(q[1] - p[1], q[0] - p[0]) / RAD; return v < 0 ? v + 360 : v; };
   function coord2(p, q) {
     const dx = q[0] - p[0], dy = q[1] - p[1];
@@ -136,7 +121,7 @@
   function coord3(P) {
     const d = (i, j) => Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]);
     const cross = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0]);
-    const L = [d(1, 2), d(2, 0), d(0, 1)]; // 各点の向かいの辺
+    const L = [d(1, 2), d(2, 0), d(0, 1)];
     if (L.some(v => v === 0)) return { error: '同じ座標の点があります。' };
     const area = Math.abs(cross) / 2;
     const ang = [0, 1, 2].map(i => {
