@@ -12,6 +12,7 @@ sw.js                  オフライン用のキャッシュ処理（Service Work
 manifest.webmanifest   アプリとして追加するための設定
 icons/                 アプリアイコン（tools/make_icons.py で作る）
 docs/screenshots/      README 用のスクリーンショット（tools/screenshots.py で撮る）
+og.png                 SNS 共有用の画像（tools/screenshots.py で作る）
 tests/test.js          検算テスト
 .github/workflows/     push 時の自動テスト
 docs/development.md    この文書
@@ -49,4 +50,5 @@ python -m http.server 8765   （リポジトリのルートで起動しておく
 python tools/screenshots.py [FONT_DIR]
 ```
 
+- あわせて SNS 共有用の og.png（1200×630、地の色 #1d5c96）をリポジトリのルートに作る
 - 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す

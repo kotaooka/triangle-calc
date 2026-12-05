@@ -39,6 +39,21 @@ with sync_playwright() as p:
     pg = open_page(b, viewport={'width': 1100, 'height': 900}, color_scheme='light')
     pg.click('#g-example'); pg.wait_for_timeout(300)
     pg.screenshot(path=str(OUT / 'general.png'), full_page=False)
+    # SNS 共有用の og.png（1200×630、地の色 #1d5c96）。図の色はページの変数をそのまま写す
+    svg = pg.evaluate("document.querySelector('#g-fig svg').outerHTML")
+    css_vars = pg.evaluate("""() => { const cs = getComputedStyle(document.documentElement);
+        return [...new Set(document.querySelector('#g-fig').innerHTML.match(/--[a-z0-9-]+/g) || [])].map(v => v + ':' + cs.getPropertyValue(v)).join(';'); }""")
+    o = b.new_context(viewport={'width': 1200, 'height': 630}, service_workers='block').new_page()
+    route_fonts(o)
+    o.set_content(f"""<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500">
+      <style>:root{{{css_vars}}} .t-num,text{{font-family:'IBM Plex Mono'}} svg{{display:block;width:100%;height:auto;max-height:520px}}</style></head>
+      <body style="margin:0;width:1200px;height:630px;background:linear-gradient(#1d5c96,#1a5388);font-family:'BIZ UDPGothic';color:#fff;display:flex;align-items:center;gap:40px;padding:0 64px;box-sizing:border-box">
+      <div style="flex:0 0 430px"><div style="font-size:26px;opacity:.85">QC Workbench</div>
+      <div style="font-size:52px;font-weight:700;line-height:1.25;margin:14px 0 22px">三角形計算機</div>
+      <div style="font-size:24px;line-height:1.6;opacity:.92">辺と角度から三角形を解き、<br>勾配・テーパー・座標も求める</div></div>
+      <div style="flex:1;background:#fff;color:#15212c;border-radius:16px;padding:14px">{svg}</div></body></html>""")
+    o.wait_for_load_state('networkidle'); o.evaluate("document.fonts.ready"); o.wait_for_timeout(300)
+    o.screenshot(path=str(ROOT / 'og.png'))
     pg.click('nav.tabs button[data-tab="right"]'); pg.click('#r-example'); pg.wait_for_timeout(300)
     pg.screenshot(path=str(OUT / 'right.png'), full_page=False)
     pg.click('nav.tabs button[data-tab="coord"]'); pg.click('#c-example'); pg.wait_for_timeout(300)
@@ -49,4 +64,4 @@ with sync_playwright() as p:
     m.wait_for_timeout(300)
     m.screenshot(path=str(OUT / 'mobile.png'))
     b.close()
-print('docs/screenshots/ に保存しました')
+print('docs/screenshots/ と og.png に保存しました')
