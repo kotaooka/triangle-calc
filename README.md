@@ -1,16 +1,36 @@
-# 三角形計算機（triangle-calc）
+<div align="center">
 
-辺の長さ・角度・座標から、残りの辺と角、面積などを求める Web ツールです。直角三角形の勾配やテーパーの換算もできます。図の頂点をドラッグすると、形に合わせて値が変わります。
+<img src="icons/icon-512.png" width="112" alt="">
 
-**https://kotaooka.github.io/triangle-calc/**
+<h1>三角形計算機（triangle-calc）</h1>
+
+<p><b>辺の長さ・角度・座標から、残りの辺と角、面積などを求める Web ツールです。</b><br>
+直角三角形の勾配やテーパーの換算もできます。図の頂点をドラッグすると、形に合わせて値が変わります。</p>
+
+<p>
+<a href="https://kotaooka.github.io/triangle-calc/"><b>Web 版を開く</b></a> ·
+<a href="https://kotaooka.github.io/qc-workbench/"><b>QC Workbench</b></a> ·
+<a href="#できること"><b>できること</b></a> ·
+<a href="#計算の検証"><b>計算の検証</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/triangle-calc/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/triangle-calc/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/triangle-calc?style=flat&color=1d5c96" alt="License"></a>
+</p>
+
+<p>
+<img src="docs/screenshots/general.png" width="800" alt="一般三角形">
+</p>
+
+</div>
 
 - インストールは不要で、ブラウザで開くだけで使えます
 - **入力したデータやファイルは、この端末の外に送りません**。計算はすべてブラウザの中で行います
 - 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 - 入力した値はこの端末のブラウザに自動で保存し、次に開いたときに続きから使えます
 - 一度開けば**オフラインでも動きます**。スマートフォンやPC にアプリとして追加することもできます
-
-![一般三角形](docs/screenshots/general.png)
 
 ## できること
 
