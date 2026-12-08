@@ -1,6 +1,9 @@
 (function (root) {
   'use strict';
   const RAD = Math.PI / 180;
+  // 画面の文は I18N.t（js/i18n.js）で訳す。Node のテストでは原文に差し込むだけ
+  const tr = (str, ...a) => (root.I18N ? root.I18N.t(str, ...a) : str.replace(/\{(\d+)\}/g, (m, i) => String(a[i])));
+  const more = n => (n === 1 ? tr('あと1つ値を入れてください。') : tr('あと{0}つ値を入れてください。', n));
   function parseAngle(s) {
     s = String(s).trim().replace(/[，,]/g, '.').replace(/[０-９．－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
     if (s === '') return null;
@@ -27,11 +30,11 @@
   function solveTriangle(sIn, gIn) {
     const s = sIn.slice(), g = gIn.slice();
     const ns = s.filter(v => v != null).length, ng = g.filter(v => v != null).length;
-    if (s.some(v => v != null && !(v > 0))) return { error: '辺の長さは正の数で入れてください。' };
-    if (g.some(v => v != null && !(v > 0 && v < 180))) return { error: '角度は0° より大きく180° より小さい値で入れてください。' };
-    if (ns + ng < 3) return { error: `あと${3 - ns - ng}つ値を入れてください。` };
-    if (ns + ng > 3) return { error: '値が4つ以上入っています。わかっている値を3つだけ残してください（多いと矛盾することがあるため）。' };
-    if (ns === 0) return { error: '角だけでは大きさが決まりません。辺を1つ以上入れてください。' };
+    if (s.some(v => v != null && !(v > 0))) return { error: tr('辺の長さは正の数で入れてください。') };
+    if (g.some(v => v != null && !(v > 0 && v < 180))) return { error: tr('角度は0° より大きく180° より小さい値で入れてください。') };
+    if (ns + ng < 3) return { error: more(3 - ns - ng) };
+    if (ns + ng > 3) return { error: tr('値が4つ以上入っています。わかっている値を3つだけ残してください（多いと矛盾することがあるため）。') };
+    if (ns === 0) return { error: tr('角だけでは大きさが決まりません。辺を1つ以上入れてください。') };
     const sin = d => Math.sin(d * RAD), cos = d => Math.cos(d * RAD);
     const acosD = x => Math.acos(Math.max(-1, Math.min(1, x))) / RAD;
     const finish = (s, g) => {
@@ -43,13 +46,13 @@
     const fromSides = s => [0, 1, 2].map(i => acosD((s[(i + 1) % 3] ** 2 + s[(i + 2) % 3] ** 2 - s[i] ** 2) / (2 * s[(i + 1) % 3] * s[(i + 2) % 3])));
     if (ns === 3) {
       const [a, b, c] = s, mx = Math.max(a, b, c);
-      if (mx >= a + b + c - mx) return { error: '三角形になりません。いちばん長い辺は、残り2辺の和より短い必要があります。' };
+      if (mx >= a + b + c - mx) return { error: tr('三角形になりません。いちばん長い辺は、残り2辺の和より短い必要があります。') };
       return [finish(s, fromSides(s))];
     }
     if (ng === 2) {
       const k = g.findIndex(v => v == null);
       g[k] = 180 - g[(k + 1) % 3] - g[(k + 2) % 3];
-      if (!(g[k] > 1e-12)) return { error: '2つの角の和が180° 以上なので三角形になりません。' };
+      if (!(g[k] > 1e-12)) return { error: tr('2つの角の和が180° 以上なので三角形になりません。') };
       const j = s.findIndex(v => v != null), k2 = s[j] / sin(g[j]);
       return [finish([0, 1, 2].map(i => i === j ? s[i] : k2 * sin(g[i])), g)];
     }
@@ -61,7 +64,7 @@
     }
     const j = s.findIndex((v, k) => v != null && k !== i), k = 3 - i - j;
     const sj = s[j] * sin(g[i]) / s[i];
-    if (sj > 1 + 1e-12) return { error: `この値では三角形になりません（辺${'abc'[i]}が短すぎて、角${'ABC'[i]}の向かいに届きません）。` };
+    if (sj > 1 + 1e-12) return { error: tr('この値では三角形になりません（辺{0}が短すぎて、角{1}の向かいに届きません）。', 'abc'[i], 'ABC'[i]) };
     const cands = Math.abs(sj - 1) <= 1e-12 ? [90] : [Math.asin(sj) / RAD, 180 - Math.asin(sj) / RAD];
     const out = [];
     for (const gj of cands) {
@@ -71,24 +74,24 @@
       gg[j] = gj; gg[k] = gk; ss[k] = s[i] * sin(gk) / sin(g[i]);
       out.push(finish(ss, gg));
     }
-    if (!out.length) return { error: 'この値では三角形になりません（角の和が180° を超えます）。' };
+    if (!out.length) return { error: tr('この値では三角形になりません（角の和が180° を超えます）。') };
     return out;
   }
 
   function solveRight({ x, y, r, t }) {
     const nl = [x, y, r].filter(v => v != null).length, na = t != null ? 1 : 0;
-    if ([x, y, r].some(v => v != null && !(v > 0))) return { error: '長さは正の数で入れてください。' };
-    if (na && !(t > 0 && t < 90)) return { error: '角度θは0° より大きく90° より小さい値で入れてください。' };
-    if (nl + na < 2) return { error: `あと${2 - nl - na}つ値を入れてください。` };
-    if (nl + na > 2) return { error: '値が3つ以上入っています。わかっている値を2つだけ残してください。' };
-    if (!nl) return { error: '長さを1つ以上入れてください。' };
+    if ([x, y, r].some(v => v != null && !(v > 0))) return { error: tr('長さは正の数で入れてください。') };
+    if (na && !(t > 0 && t < 90)) return { error: tr('角度θは0° より大きく90° より小さい値で入れてください。') };
+    if (nl + na < 2) return { error: more(2 - nl - na) };
+    if (nl + na > 2) return { error: tr('値が3つ以上入っています。わかっている値を2つだけ残してください。') };
+    if (!nl) return { error: tr('長さを1つ以上入れてください。') };
     if (na) {
       const c = Math.cos(t * RAD), s = Math.sin(t * RAD);
       if (x != null) { r = x / c; y = x * Math.tan(t * RAD); }
       else if (y != null) { r = y / s; x = y / Math.tan(t * RAD); }
       else { x = r * c; y = r * s; }
     } else {
-      if (r != null && ((x != null && x >= r) || (y != null && y >= r))) return { error: '斜辺は底辺・高さより長い必要があります。' };
+      if (r != null && ((x != null && x >= r) || (y != null && y >= r))) return { error: tr('斜辺は底辺・高さより長い必要があります。') };
       if (r == null) r = Math.hypot(x, y);
       else if (x == null) x = Math.sqrt(r * r - y * y);
       else y = Math.sqrt(r * r - x * x);
@@ -100,16 +103,16 @@
   function solveTaper({ D, d, L, a }) {
     const n = [D, d, L, a].filter(v => v != null).length;
     if (n < 3) return null;
-    if (n > 3) return { error: '4つとも入っています。3つだけ残してください。' };
-    if ([D, L].some(v => v != null && !(v > 0)) || (d != null && !(d >= 0))) return { error: '大径・長さは正の数、小径は0以上で入れてください。' };
-    if (a != null && !(a > 0 && a < 180)) return { error: 'テーパー角は0° より大きく180° より小さい値で入れてください。' };
+    if (n > 3) return { error: tr('4つとも入っています。3つだけ残してください。') };
+    if ([D, L].some(v => v != null && !(v > 0)) || (d != null && !(d >= 0))) return { error: tr('大径・長さは正の数、小径は0以上で入れてください。') };
+    if (a != null && !(a > 0 && a < 180)) return { error: tr('テーパー角は0° より大きく180° より小さい値で入れてください。') };
     const tn = v => Math.tan(v / 2 * RAD);
     if (a == null) {
-      if (!(D > d)) return { error: '大径は小径より大きい必要があります。' };
+      if (!(D > d)) return { error: tr('大径は小径より大きい必要があります。') };
       a = 2 * Math.atan((D - d) / (2 * L)) / RAD;
     } else if (D == null) D = d + 2 * L * tn(a);
-    else if (d == null) { d = D - 2 * L * tn(a); if (d < -1e-12) return { error: 'この長さと角度では小径が負になります。' }; d = Math.max(0, d); }
-    else { if (!(D > d)) return { error: '大径は小径より大きい必要があります。' }; L = (D - d) / (2 * tn(a)); }
+    else if (d == null) { d = D - 2 * L * tn(a); if (d < -1e-12) return { error: tr('この長さと角度では小径が負になります。') }; d = Math.max(0, d); }
+    else { if (!(D > d)) return { error: tr('大径は小径より大きい必要があります。') }; L = (D - d) / (2 * tn(a)); }
     return { D, d, L, a, half: a / 2, ratio: (D - d) / L, inv: L / (D - d) };
   }
 
@@ -122,7 +125,7 @@
     const d = (i, j) => Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]);
     const cross = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0]);
     const L = [d(1, 2), d(2, 0), d(0, 1)];
-    if (L.some(v => v === 0)) return { error: '同じ座標の点があります。' };
+    if (L.some(v => v === 0)) return { error: tr('同じ座標の点があります。') };
     const area = Math.abs(cross) / 2;
     const ang = [0, 1, 2].map(i => {
       const a = P[(i + 1) % 3], b = P[(i + 2) % 3], o = P[i];

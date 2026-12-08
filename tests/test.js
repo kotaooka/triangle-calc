@@ -96,6 +96,48 @@ same('度分秒 繰り上がり', G.toDMS(29.99999999), '30° 00′ 00.00″');
   check('3点 同じ点', !!G.coord3([[0, 0], [0, 0], [2, 2]]).error, true);
 }
 
+// 英語版（en/index.html・js/i18n-en.js・i18n/en.json）
+{
+  const fs = require('fs'), path = require('path');
+  const EN = require('../tools/make-en.js');
+  const { scan } = require('../tools/i18n-scan.js');
+  const DICT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'i18n', 'en.json'), 'utf8'));
+  const built = EN.build();
+  const onDisk = f => { try { return fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { return null; } };
+  const visible = html => html.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script(?! type="application\/ld\+json")[\s\S]*?<\/script>/g, '');
+  same('英語版：index.html の文に全部訳がある', built.missing, []);
+  check('英語版：en/index.html が作り直されている', onDisk('en/index.html') === built.html, true);
+  check('英語版：js/i18n-en.js が作り直されている', onDisk('js/i18n-en.js') === built.js, true);
+  same('英語版：en/index.html に日本語が残っていない（言語のリンクを除く）', visible(built.html).replace('>日本語</a>', '></a>').split('\n').filter(l => EN.JA.test(l)), []);
+  const lits = scan();
+  same('英語版：JS のテンプレート文字列に日本語を直接書かない', lits.templates.map(t => t.text), []);
+  same('英語版：JS の日本語の文に全部訳がある', [...new Set(lits.strings.filter(s => EN.JA.test(s.text) && !(s.text in DICT)).map(s => s.text))], []);
+  const used = new Set([...built.used, ...lits.strings.map(s => s.text)]);
+  same('英語版：使っていない訳が無い', Object.keys(DICT).filter(k => !used.has(k)), []);
+  const ph = s => (s.match(/\{\d+\}/g) || []).sort().join();
+  same('英語版：訳に日本語が混ざらない', Object.values(DICT).filter(v => EN.JA.test(v)), []);
+  same('英語版：{0} などの差し込みが原文と同じ', Object.keys(DICT).filter(k => ph(DICT[k]) !== ph(k)), []);
+  const title = (built.html.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  const ogTitle = (built.html.match(/<meta property="og:title" content="([^"]*)">/) || [])[1];
+  check('英語版：title と og:title が同じ', title, ogTitle);
+  check('英語版：title は 60 字以内', title.length > 0 && title.length <= 60, true);
+  // t() の動き（訳・差し込み・日本語版では原文のまま）と、計算のエラーの文が英語になること
+  global.I18N_EN = DICT;
+  global.document = { documentElement: { lang: 'en' } };
+  delete require.cache[require.resolve('../js/i18n.js')];
+  require('../js/i18n.js');
+  check('英語版：t() が訳と差し込みを返す', global.I18N.t('解{0}（角{1} = {2}）', 1, 'B', '50°'), 'Solution 1 (angle B = 50°)');
+  check('英語版：訳の無い文はそのまま', global.I18N.t('ΔX'), 'ΔX');
+  check('英語版：計算のエラーが英語になる', G.solveTriangle([3, 4, null], [null, null, null]).error, 'Enter 1 more value.');
+  check('英語版：計算のエラーが英語になる（2つ）', G.solveRight({ x: 3 }).error, 'Enter 1 more value.');
+  global.document.documentElement.lang = 'ja';
+  delete require.cache[require.resolve('../js/i18n.js')];
+  require('../js/i18n.js');
+  check('日本語版：t() は原文に差し込む', global.I18N.t('解{0}（角{1} = {2}）', 1, 'B', '50°'), '解1（角B = 50°）');
+  check('日本語版：計算のエラーは日本語', G.solveTriangle([3, 4, null], [null, null, null]).error, 'あと1つ値を入れてください。');
+  delete global.document; delete global.I18N; delete global.I18N_EN;
+}
+
 for (const f of fails) console.log('NG ' + f);
 console.log(fails.length ? `${fails.length} 件不一致 / ${n} 件` : `全 ${n} 件一致`);
 process.exitCode = fails.length ? 1 : 0;

@@ -7,6 +7,13 @@ NAME = ["三角形計算機"]
 SUBTITLE = ["辺と角度から三角形を解き、", "勾配・テーパー・座標も求める"]
 CHIPS = [["正弦・余弦定理", "度分秒"], ["勾配 / テーパー", "座標"]]
 FIG_W = 420
+EN = "--en" in __import__("sys").argv
+if EN:
+    __import__("sys").argv.remove("--en")
+    OUT = "og-en.png"
+    NAME = ["Triangle", "Calculator"]
+    SUBTITLE = ["Solve triangles from sides and angles,", "plus slope, taper and coordinates"]
+    CHIPS = [["Law of sines / cosines", "DMS"], ["Slope / Taper", "Coordinates"]]
 
 
 def figure(d, font):
