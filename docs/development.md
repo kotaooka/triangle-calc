@@ -21,6 +21,7 @@ og.png / og-en.png     SNS 共有用の画像（tools/make_og.py で作る。英
 README.en.md           英語の README
 tools/make-en.js       英語版を作る。tools/i18n-scan.js は JS の文字列を調べる
 tools/check-en.js      英語版の画面の確認（Playwright）
+tools/check-cls.js     開いた直後の画面のずれ（CLS）の確認（Playwright）
 tests/test.js          検算テスト
 .github/workflows/     push 時の自動テスト
 docs/development.md    この文書
@@ -40,6 +41,12 @@ docs/development.md    この文書
 - 英語は数値と単位の間を空け、生成のときに改行しない空白（U+00A0）に置き換える
 - `node tests/test.js` が、訳の漏れ・使っていない訳・生成したファイルの食い違い・英語版に残った日本語・`{0}` の不一致・title の長さを確かめる
 - 画面の動作は `node tools/check-en.js`（Playwright）で確かめる。日本語版と英語版に同じ入力（解が 2 つ・不正な入力・度分秒の書き方を含む 10 例 × タブ 3 つ）を入れて数値が一致すること、解・点の数の切り替え・ボタン・ドラッグ・桁数・表示切替のあとで英語版に日本語が残らないこと、言語のリンク
+
+## 開いた直後の画面のずれ（CLS）
+
+- 「一般三角形」の結果の表（`#g-res`）は、例の入力（b=120、c=85、A=35°、桁数 4）での中身を index.html に書いてあり、スクリプトが同じ形で置き換える。例の入力・桁数の既定・表の行や文言を変えたら index.html の中身も合わせる（英語は `i18n/en.json` に訳を足す）
+- 図の入れ物（`.figure`）は、中身が空のあいだ図と同じ比（560 : 320、高さは 360px まで）の場所を取っておく（index.html の CSS）。図の大きさ（js/app.js の `svgOpen` に渡す 560・320）を変えたら、この比も合わせる
+- `node tools/check-cls.js`（Playwright）で、スクリプトを 400 ms 遅らせて配り、日英 × 390・1280px の CLS が 0.02 以下であることと、HTML に書いた中身がスクリプトの結果と同じであることを確かめる
 
 ## テスト
 

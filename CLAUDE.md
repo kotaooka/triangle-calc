@@ -18,6 +18,7 @@ node tools/make-en.js
 node tests/test.js
 ```
 - 画面の文・英語版を変えたときは `node tools/check-en.js`（Playwright）も通す
+- 画面を変えたときは `node tools/check-cls.js`（Playwright）も通す
 - push の前に、qc-workbench-new-tool スキルの「push の前の確認」（`references/verify.md`）を行う（上の検査に加え、sw.js の更新漏れ、README の「計算の検証」、スクリーンショットと og 画像、計算・規格の表・期待値を変えたときの規格の照合をまとめて確かめる）。
 
 ## 検算の原則
