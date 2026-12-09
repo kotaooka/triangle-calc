@@ -1,5 +1,5 @@
 {
-  "三角形計算機｜辺・角度・勾配・テーパー・座標から計算": "Triangle Calculator | Right Triangle, Slope, Taper Angle",
+  "三角形計算機｜辺と角度・勾配・テーパー角・座標": "Triangle Calculator | Right Triangle, Slope, Taper Angle",
   "辺の長さ・角度から一般三角形と直角三角形を解き、勾配・テーパー、座標からの距離と角度も求める。図の頂点をドラッグして形を変えられる": "Solves any triangle or right triangle from side lengths and angles (SSS, SAS, ASA, AAS and the ambiguous SSA case), converts slope and taper, and finds distances and angles from coordinates. Drag the vertices in the figure to change the shape.",
   "三角形計算機：2辺とその間の角から解いた三角形の図。計算で出した辺と角度は朱色": "Triangle Calculator: a triangle solved from two sides and the included angle, with the calculated sides and angles in red",
   "三角形計算": "Triangle Calculator",

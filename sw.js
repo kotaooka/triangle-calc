@@ -1,4 +1,4 @@
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.1.1';
 const APP_CACHE = `triangle-calc-${VERSION}`;
 const FONT_CACHE = 'triangle-calc-fonts';
 
