@@ -115,6 +115,7 @@ input.bad { border-color: var(--ng); background: var(--ng-weak); }
 .msg.err { background: var(--ng-weak); color: var(--ng); }
 .msg.info { background: var(--accent-weak); color: var(--ink); }
 .figure { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
+.figure:empty::before { content: ""; display: block; aspect-ratio: 560 / 320; max-height: 360px; }
 .figure svg { display: block; width: 100%; height: auto; max-height: 360px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .figure .hd { cursor: grab; }
 .figure.dragging, .figure.dragging .hd { cursor: grabbing; }
@@ -181,7 +182,7 @@ footer a { color: inherit; }
       <div class="figure" id="g-fig"></div>
       <div class="legend"><span style="--c:var(--ink)">入れた値</span><span style="--c:var(--calc)">計算した値</span></div>
       <p class="hint">頂点の ○ をドラッグすると、入れた値が変わります。</p>
-      <div class="res-wrap" id="g-res"></div>
+      <div class="res-wrap" id="g-res"><table class="res"><tbody><tr class="calc"><th>辺a</th><td>70.1021</td></tr><tr class=""><th>辺b</th><td>120.0000</td></tr><tr class=""><th>辺c</th><td>85.0000</td></tr><tr class=""><th>角A</th><td>35.0000°<span class="dms"><span class="nw">35° 00′ 00.00″</span>&#x3000;0.610865 rad</span></td></tr><tr class="calc"><th>角B</th><td>100.9352°<span class="dms"><span class="nw">100° 56′ 06.65″</span>&#x3000;1.761651 rad</span></td></tr><tr class="calc"><th>角C</th><td>44.0648°<span class="dms"><span class="nw">44° 03′ 53.35″</span>&#x3000;0.769076 rad</span></td></tr><tr class="calc"><th>面積</th><td>2925.2398</td></tr><tr class="calc"><th>周の長さ</th><td>275.1021</td></tr><tr class="calc"><th>高さ（辺aを底辺）</th><td>83.4566</td></tr><tr class="calc"><th>高さ（辺bを底辺）</th><td>48.7540</td></tr><tr class="calc"><th>高さ（辺cを底辺）</th><td>68.8292</td></tr><tr class="calc"><th>中線（辺aの中点へ）</th><td>97.8975</td></tr><tr class="calc"><th>中線（辺bの中点へ）</th><td>49.6956</td></tr><tr class="calc"><th>中線（辺cの中点へ）</th><td>88.6053</td></tr><tr class="calc"><th>外接円の半径R</th><td>61.1096</td></tr><tr class="calc"><th>内接円の半径r</th><td>21.2666</td></tr></tbody></table></div>
       <div class="row"><button class="btn" type="button" data-copy="g">結果をコピー（Excel用）</button></div>
     </div>
   </section>

@@ -132,5 +132,17 @@
   "テーパー角は0° より大きく180° より小さい値で入れてください。": "Enter a taper angle greater than 0° and less than 180°.",
   "大径は小径より大きい必要があります。": "The large diameter must be larger than the small diameter.",
   "この長さと角度では小径が負になります。": "With this length and angle, the small diameter would be negative.",
-  "同じ座標の点があります。": "Two points have the same coordinates."
+  "同じ座標の点があります。": "Two points have the same coordinates.",
+  "辺a": "Side a",
+  "辺b": "Side b",
+  "辺c": "Side c",
+  "角A": "Angle A",
+  "角B": "Angle B",
+  "角C": "Angle C",
+  "高さ（辺aを底辺）": "Height to side a",
+  "高さ（辺bを底辺）": "Height to side b",
+  "高さ（辺cを底辺）": "Height to side c",
+  "中線（辺aの中点へ）": "Median to side a",
+  "中線（辺bの中点へ）": "Median to side b",
+  "中線（辺cの中点へ）": "Median to side c"
 }
