@@ -14,6 +14,7 @@ js/geometry.js         三角形の計算（一般三角形・直角三角形・
 js/app.js              画面処理（作図、ドラッグ、結果の表示、テーマ、入力の保存、Service Worker の登録）
 sw.js                  オフライン用のキャッシュ処理（Service Worker）
 manifest.webmanifest   アプリとして追加するための設定
+en/manifest.webmanifest 英語版をアプリとして追加するための設定。tools/make-en.js が manifest.webmanifest と i18n/en.json から作る（手で直さない）
 icons/                 アプリアイコン（tools/make_icons.py で作る）
 docs/screenshots/      README 用のスクリーンショット（tools/screenshots.py で撮る）
 og.png / og-en.png     SNS 共有用の画像（tools/make_og.py で作る。英語は --en）
@@ -34,6 +35,7 @@ docs/development.md    この文書
 
 - 英語版は `en/`（https://kotaooka.github.io/triangle-calc/en/）。ブラウザの言語で自動に切り替えず、ヘッダーの言語のリンクで行き来する。入力の保存のキーは日本語版と共通
 - 画面の文を変えたら、`i18n/en.json` に訳を足して `node tools/make-en.js` を実行する。訳が無い文があると、一覧を出して終了コード 1 で止まる
+- `manifest.webmanifest` の name・short_name・description を変えたときも `node tools/make-en.js` を実行する。英語版の `en/manifest.webmanifest`（`lang` は `en`、`id`・`start_url`・`scope` は `./`、アイコンは `../icons/…`）を作り直し、英語版の `<link rel="manifest">` はそれを指す
 - `js/` の画面の文は `t('日本語の文')` で囲む。値は `t('辺{0}', x)` のように `{0}` で差し込む（テンプレート文字列に日本語を直接書かない）。`js/geometry.js` のエラーの文は `tr()` で囲む（Node のテストでは日本語のまま）
 - 英語は数値と単位の間を空け、生成のときに改行しない空白（U+00A0）に置き換える
 - `node tests/test.js` が、訳の漏れ・使っていない訳・生成したファイルの食い違い・英語版に残った日本語・`{0}` の不一致・title の長さを確かめる

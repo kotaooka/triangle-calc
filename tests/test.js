@@ -108,6 +108,13 @@ same('度分秒 繰り上がり', G.toDMS(29.99999999), '30° 00′ 00.00″');
   same('英語版：index.html の文に全部訳がある', built.missing, []);
   check('英語版：en/index.html が作り直されている', onDisk('en/index.html') === built.html, true);
   check('英語版：js/i18n-en.js が作り直されている', onDisk('js/i18n-en.js') === built.js, true);
+  check('英語版：en/manifest.webmanifest が作り直されている', built.manifest !== undefined && onDisk('en/manifest.webmanifest') === built.manifest, true);
+  {
+    const m = built.manifest ? JSON.parse(built.manifest) : {};
+    check('英語版：manifest の lang が en', m.lang, 'en');
+    check('英語版：manifest の名前と説明に日本語が無い', !!m.name && !EN.JA.test(m.name + m.short_name + m.description), true);
+    check('英語版：en/index.html が en/manifest.webmanifest を指す', built.html.includes('<link rel="manifest" href="manifest.webmanifest">'), true);
+  }
   same('英語版：en/index.html に日本語が残っていない（言語のリンクを除く）', visible(built.html).replace('>日本語</a>', '></a>').split('\n').filter(l => EN.JA.test(l)), []);
   const lits = scan();
   same('英語版：JS のテンプレート文字列に日本語を直接書かない', lits.templates.map(t => t.text), []);

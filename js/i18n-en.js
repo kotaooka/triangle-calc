@@ -113,6 +113,7 @@ window.I18N_EN = {
   "辺": "Side",
   "辺{0}": "Side {0}",
   "辺の長さは正の数で入れてください。": "Enter side lengths as positive numbers.",
+  "辺の長さ・角度から一般三角形と直角三角形を解き、勾配・テーパー、座標からの距離と角度も求める": "Solves any triangle or right triangle from side lengths and angles, converts slope and taper, and finds distances and angles from coordinates",
   "辺の長さ・角度から一般三角形と直角三角形を解き、勾配・テーパー、座標からの距離と角度も求める。図の頂点をドラッグして形を変えられる": "Solves any triangle or right triangle from side lengths and angles (SSS, SAS, ASA, AAS and the ambiguous SSA case), converts slope and taper, and finds distances and angles from coordinates. Drag the vertices in the figure to change the shape.",
   "辺の長さ・角度・座標から、残りの辺と角、面積などを求めます。入れた値は墨色、計算で出た値は朱色で表示します。": "Finds the remaining sides and angles, the area and more from side lengths, angles or coordinates. Values you enter appear in black, and calculated values in red.",
   "辺を1つ以上含めてください。角は「35」「35.5」「35°30′」「35 30 15」（度 分 秒）の形で入れられます。": "Include at least one side. Enter angles as 35, 35.5, 35°30′ or 35 30 15 (degrees minutes seconds).",
