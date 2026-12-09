@@ -41,7 +41,7 @@ window.I18N_EN = {
   "三角形計算": "Triangle Calculator",
   "三角形計算機": "Triangle Calculator",
   "三角形計算機：2辺とその間の角から解いた三角形の図。計算で出した辺と角度は朱色": "Triangle Calculator: a triangle solved from two sides and the included angle, with the calculated sides and angles in red",
-  "三角形計算機｜辺・角度・勾配・テーパー・座標から計算": "Triangle Calculator | Right Triangle, Slope, Taper Angle",
+  "三角形計算機｜辺と角度・勾配・テーパー角・座標": "Triangle Calculator | Right Triangle, Slope, Taper Angle",
   "中線（辺{0}の中点へ）": "Median to side {0}",
   "二辺とその間にない角の組み合わせなので、条件に合う三角形が2つあります（図の上のボタンで切り替え）。": "Two sides and a non-included angle (SSA, the ambiguous case) fit two triangles. Switch between them with the buttons above the figure.",
   "例を入れる": "Enter example",
