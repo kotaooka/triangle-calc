@@ -1,4 +1,4 @@
-const VERSION = 'v1.1.1';
+const VERSION = 'v1.1.2';
 const APP_CACHE = `triangle-calc-${VERSION}`;
 const FONT_CACHE = 'triangle-calc-fonts';
 
@@ -12,6 +12,7 @@ const ASSETS = [
   './js/geometry.js',
   './js/app.js',
   './manifest.webmanifest',
+  './en/manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
