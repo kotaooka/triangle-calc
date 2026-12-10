@@ -48,6 +48,8 @@ def open_page(b, path='index.html', **ctx):
     route_fonts(pg)
     pg.goto(URL.replace('index.html', path)); pg.wait_for_load_state('networkidle')
     ok = pg.evaluate("""async (s) => { await document.fonts.ready;
+        await document.fonts.load("15px 'BIZ UDPGothic'", s);
+        await document.fonts.load("15px 'IBM Plex Mono'", "120");
         return [document.fonts.check("15px 'BIZ UDPGothic'", s), document.fonts.check("15px 'IBM Plex Mono'", "120")]; }""", 'Triangle' if path.startswith('en/') else '三角形')
     assert all(ok), f'フォント未読込: {ok}'
     pg.click('#g-example'); pg.wait_for_timeout(300)
