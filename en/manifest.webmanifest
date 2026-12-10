@@ -1,6 +1,6 @@
 {
   "name": "Triangle Calculator",
-  "short_name": "Triangle Calculator",
+  "short_name": "Triangle",
   "description": "Solves any triangle or right triangle from side lengths and angles, converts slope and taper, and finds distances and angles from coordinates",
   "lang": "en",
   "id": "./",
